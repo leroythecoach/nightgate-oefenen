@@ -62,12 +62,13 @@
   }
 
   // ---------- gesprek
+  function omlaag() { window.scrollTo(0, document.documentElement.scrollHeight); }
   function voegToe(rol, tekst) {
     var d = document.createElement("div");
     d.className = "msg " + (rol === "user" ? "s" : "k");
     d.textContent = tekst;
     $("chat").appendChild(d);
-    d.scrollIntoView({ block: "end", behavior: "smooth" });
+    omlaag();
     return d;
   }
   function spreek(tekst) {
@@ -112,10 +113,9 @@
     st.bezig = true; $("stuur").disabled = true;
     var wacht = voegToe("assistant", "…"); wacht.classList.add("typing");
     api({ actie: "beurt", niveau: st.niveau, scenario: st.scenario, berichten: st.berichten }).then(function (d) {
-      wacht.remove();
       st.berichten.push({ role: "assistant", content: d.tekst });
       bewaar();
-      voegToe("assistant", d.tekst); spreek(d.tekst);
+      wacht.classList.remove("typing"); wacht.textContent = d.tekst; omlaag(); spreek(d.tekst);
       if (d.einde) { st.einde = true; st.reden = d.reden || "gesprek afgerond"; bewaar(); setTimeout(afronden, 1500); }
     }).catch(function (e) {
       wacht.remove();
