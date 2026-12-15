@@ -7,6 +7,11 @@
   ];
   var st = { naam: "", code: "", niveau: "", scenario: "", berichten: [], bezig: false, einde: false, reden: "" };
 
+  function bewaar() {
+    try { localStorage.setItem("ng_sessie", JSON.stringify({ naam: st.naam, code: st.code, niveau: st.niveau, scenario: st.scenario, berichten: st.berichten, einde: st.einde, reden: st.reden })); } catch (e) {}
+  }
+  function wis() { try { localStorage.removeItem("ng_sessie"); } catch (e) {} }
+
   function show(id) {
     ["v-login", "v-home", "v-chat", "v-uitslag"].forEach(function (v) { $(v).classList.toggle("hidden", v !== id); });
     window.scrollTo(0, 0);
@@ -81,6 +86,7 @@
     api({ actie: "start", niveau: niveau }).then(function (d) {
       st.scenario = d.scenario;
       st.berichten.push({ role: "assistant", content: d.tekst });
+      bewaar();
       $("chat").innerHTML = "";
       $("chat-titel").textContent = "Gesprek: " + NIVEAUS.filter(function (n) { return n.id === niveau; })[0].naam;
       $("chat-sub").textContent = "";
@@ -102,16 +108,18 @@
     $("invoer").value = ""; $("chat-err").textContent = "";
     st.berichten.push({ role: "user", content: t });
     voegToe("user", t);
+    bewaar();
     st.bezig = true; $("stuur").disabled = true;
     var wacht = voegToe("assistant", "…"); wacht.classList.add("typing");
     api({ actie: "beurt", niveau: st.niveau, scenario: st.scenario, berichten: st.berichten }).then(function (d) {
       wacht.remove();
       st.berichten.push({ role: "assistant", content: d.tekst });
+      bewaar();
       voegToe("assistant", d.tekst); spreek(d.tekst);
-      if (d.einde) { st.einde = true; st.reden = d.reden || "gesprek afgerond"; setTimeout(afronden, 1500); }
+      if (d.einde) { st.einde = true; st.reden = d.reden || "gesprek afgerond"; bewaar(); setTimeout(afronden, 1500); }
     }).catch(function (e) {
       wacht.remove();
-      st.berichten.pop();
+      st.berichten.pop(); bewaar();
       $("invoer").value = t;
       $("chat-err").textContent = e.message + " Probeer het opnieuw.";
     }).then(function () { st.bezig = false; if (!st.einde) $("stuur").disabled = false; });
@@ -121,7 +129,7 @@
   $("ophang").onclick = function () {
     if (st.berichten.filter(function (b) { return b.role === "user"; }).length === 0) {
       if (!confirm("Je hebt nog niets gezegd. Toch ophangen? Dit gesprek wordt dan niet opgeslagen.")) return;
-      show("v-home"); api({ actie: "status" }).then(function (d) { toonHome(d.status); }); return;
+      wis(); show("v-home"); api({ actie: "status" }).then(function (d) { toonHome(d.status); }); return;
     }
     if (confirm("Ophangen en je gesprek laten beoordelen?")) { st.reden = st.einde ? st.reden : "setter hing op"; afronden(); }
   };
@@ -132,7 +140,7 @@
     $("stuur").disabled = true; $("ophang").disabled = true; $("invoer").disabled = true;
     var w = voegToe("assistant", "Je gesprek wordt beoordeeld. Dit duurt even…"); w.classList.add("typing");
     api({ actie: "afronden", niveau: st.niveau, scenario: st.scenario, berichten: st.berichten, reden: st.reden || "gesprek afgerond" })
-      .then(function (d) { st.status = d.status; toonUitslag(d.beoordeling); })
+      .then(function (d) { st.status = d.status; wis(); toonUitslag(d.beoordeling); })
       .catch(function (e) {
         w.remove(); $("chat-err").innerHTML = esc(e.message) + ' <button id="opnieuw">Opnieuw proberen</button>';
         $("opnieuw").onclick = function () { $("chat-err").textContent = ""; st.afrondend = false; afronden(); };
@@ -156,6 +164,22 @@
     show("v-uitslag");
   }
   $("terug").onclick = function () { toonHome(st.status || {}); };
+
+  // ---------- hervatten na verversen of herladen
+  (function hervat() {
+    var o; try { o = JSON.parse(localStorage.getItem("ng_sessie") || "null"); } catch (e) { o = null; }
+    if (!o || !o.berichten || !o.berichten.length || !o.scenario) return;
+    st.naam = o.naam; st.code = o.code; st.niveau = o.niveau; st.scenario = o.scenario;
+    st.berichten = o.berichten; st.einde = !!o.einde; st.reden = o.reden || "";
+    $("chat").innerHTML = "";
+    st.berichten.forEach(function (b) { voegToe(b.role, b.content); });
+    var n = NIVEAUS.filter(function (x) { return x.id === st.niveau; })[0];
+    $("chat-titel").textContent = "Gesprek: " + (n ? n.naam : st.niveau);
+    $("chat-sub").textContent = "Je gesprek is hersteld.";
+    show("v-chat");
+    if (st.einde) { afronden(); }
+    else if (st.berichten[st.berichten.length - 1].role === "user") { $("chat-err").textContent = "De verbinding viel weg tijdens je laatste bericht. Stuur het opnieuw."; $("invoer").value = st.berichten.pop().content; bewaar(); $("chat").lastChild.remove(); }
+  })();
 
   // ---------- inspreken
   var rec = null, recAan = false;
