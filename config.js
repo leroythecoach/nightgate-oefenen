@@ -1,2 +1,2 @@
-// Plak hier de webadres van de Apps Script-webapp (eindigt op /exec).
-window.NG_API = "VUL_HIER_DE_WEBAPP_URL_IN";
+// Webadres van de Apps Script-webapp (eindigt op /exec).
+window.NG_API = "https://script.google.com/macros/s/AKfycbzQleXdLuYBkFlnkNWoBR-KLsEWaOmV1e1MKXP4EytETU7Qhsr0294StKMK-hAm2dAZ/exec";
