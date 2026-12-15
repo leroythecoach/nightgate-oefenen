@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Night Gate: oefengesprekken (admin)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap wide">
+  <header><img src="logo.png" alt="Night Gate"><h1>Admin: oefengesprekken</h1></header>
+
+  <section id="a-login" class="card" style="max-width:420px">
+    <label for="ww">Wachtwoord</label>
+    <input id="ww" type="password" autocomplete="off">
+    <div class="err" id="a-err"></div>
+    <button class="primary" id="a-btn">Open</button>
+  </section>
+
+  <section id="a-main" class="hidden">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">Setters</h2>
+      <button id="ververs">Verversen</button>
+    </div>
+    <div class="card"><div id="setters"></div></div>
+
+    <h2 id="lijst-titel">Alle gesprekken</h2>
+    <div class="card"><div id="lijst"></div></div>
+
+    <div id="detail" class="hidden">
+      <h2 id="d-titel"></h2>
+      <div class="card" id="d-body"></div>
+    </div>
+  </section>
+</div>
+<script src="config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

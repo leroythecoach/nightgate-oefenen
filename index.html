@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Night Gate: oefengesprek</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header><img src="logo.png" alt="Night Gate"><h1>Oefengesprek voor setters</h1></header>
+
+  <!-- 1. inloggen -->
+  <section id="v-login" class="card">
+    <h2>Welkom</h2>
+    <p>Je oefent een eerste belgesprek met een AI die een advocaten- of accountantskantoor speelt. Je doet drie gesprekken: makkelijk, gemiddeld en lastig. Elk gesprek duurt ongeveer 5 tot 10 minuten.</p>
+    <label for="naam">Je voornaam</label>
+    <input id="naam" autocomplete="given-name" maxlength="60">
+    <label for="code">Toegangscode</label>
+    <input id="code" type="password" autocomplete="off">
+    <div class="err" id="login-err"></div>
+    <button class="primary" id="login-btn">Verder</button>
+  </section>
+
+  <!-- 2. kiezen -->
+  <section id="v-home" class="hidden">
+    <h2 id="hallo"></h2>
+    <p>Kies een moeilijkheidsgraad. Je moet alle drie de niveaus hebben gedaan. Je mag een niveau vaker doen.</p>
+    <div id="klaar" class="banner hidden">Je hebt alle drie de niveaus gedaan. Je resultaten zijn bij ons binnen.</div>
+    <div class="grid3" id="niveaus"></div>
+    <div class="err" id="home-err"></div>
+    <p class="mut">Tip: je mag typen, of op de microfoon drukken en inspreken (werkt het best in Chrome of Safari). Zet "Voorlezen" aan om de ander te horen.</p>
+  </section>
+
+  <!-- 3. gesprek -->
+  <section id="v-chat" class="hidden">
+    <div class="row" style="justify-content:space-between">
+      <div><h2 id="chat-titel"></h2><div class="mut" id="chat-sub"></div></div>
+      <label class="row mut" style="margin:0"><input type="checkbox" id="voorlezen" style="width:auto"> Voorlezen</label>
+    </div>
+    <div class="mut" style="margin-top:6px">Je belt nu. De telefoon wordt opgenomen. Spreek of typ alleen wat je hardop zou zeggen.</div>
+    <div class="chat" id="chat"></div>
+    <div class="err" id="chat-err"></div>
+    <div class="composer">
+      <button class="mic" id="mic" title="Inspreken" type="button">🎤</button>
+      <textarea id="invoer" rows="1" placeholder="Wat zeg je?"></textarea>
+      <button class="primary" id="stuur">Stuur</button>
+    </div>
+    <div class="row" style="margin-top:6px"><button class="danger" id="ophang">Ophangen en afronden</button></div>
+  </section>
+
+  <!-- 4. uitslag -->
+  <section id="v-uitslag" class="hidden">
+    <h2>Je gesprek is afgerond en opgeslagen</h2>
+    <div class="card" id="uitslag"></div>
+    <button class="primary" id="terug">Terug naar de niveaus</button>
+  </section>
+</div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
