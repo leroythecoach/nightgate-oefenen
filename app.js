@@ -20,9 +20,22 @@
 
   function api(body) {
     body.naam = st.naam; body.code = st.code;
-    return fetch(window.NG_API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
+    var c = new AbortController();
+    var klok = setTimeout(function () { c.abort(); }, body.actie === "afronden" ? 180000 : 60000);
+    return fetch(window.NG_API, { method: "POST", signal: c.signal, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
       .then(function (r) { return r.json(); })
-      .then(function (d) { if (!d.ok) throw new Error(d.fout || "Er ging iets mis."); return d; });
+      .then(function (d) { if (!d.ok) throw new Error(d.fout || "Er ging iets mis."); return d; },
+        function (e) { throw new Error(e && e.name === "AbortError" ? "Het duurde te lang." : "Geen verbinding."); })
+      .finally(function () { clearTimeout(klok); });
+  }
+  // Een beurt zonder tekst is mislukt: stil opnieuw proberen.
+  function beurt(poging) {
+    return api({ actie: "beurt", niveau: st.niveau, scenario: st.scenario, berichten: st.berichten }).then(function (d) {
+      if (d.tekst) return d;
+      if (d.einde) { d.tekst = "(Het gesprek is afgelopen.)"; return d; }
+      if (poging < 3) return beurt(poging + 1);
+      throw new Error("Er kwam geen antwoord.");
+    });
   }
 
   // ---------- inloggen
@@ -112,7 +125,7 @@
     bewaar();
     st.bezig = true; $("stuur").disabled = true;
     var wacht = voegToe("assistant", "…"); wacht.classList.add("typing");
-    api({ actie: "beurt", niveau: st.niveau, scenario: st.scenario, berichten: st.berichten }).then(function (d) {
+    beurt(1).then(function (d) {
       st.berichten.push({ role: "assistant", content: d.tekst });
       bewaar();
       wacht.classList.remove("typing"); wacht.textContent = d.tekst; omlaag(); spreek(d.tekst);
@@ -170,7 +183,10 @@
     var o; try { o = JSON.parse(localStorage.getItem("ng_sessie") || "null"); } catch (e) { o = null; }
     if (!o || !o.berichten || !o.berichten.length || !o.scenario) return;
     st.naam = o.naam; st.code = o.code; st.niveau = o.niveau; st.scenario = o.scenario;
-    st.berichten = o.berichten; st.einde = !!o.einde; st.reden = o.reden || "";
+    st.berichten = o.berichten.filter(function (b) { return b.content && String(b.content).trim(); });
+    if (!st.berichten.length) { wis(); return; }
+    st.einde = !!o.einde; st.reden = o.reden || "";
+    bewaar();
     $("chat").innerHTML = "";
     st.berichten.forEach(function (b) { voegToe(b.role, b.content); });
     var n = NIVEAUS.filter(function (x) { return x.id === st.niveau; })[0];
